@@ -52,6 +52,16 @@ final class AirPlayPromptWatcher {
         logger.info("watcher stopped")
     }
 
+    func reloadConfiguration() {
+        guard enabled else {
+            return
+        }
+
+        let interval = currentPollInterval()
+        scheduleTimer(interval: interval)
+        logger.info("watcher poll interval updated to \(interval)s")
+    }
+
     func scanOnce() {
         guard enabled, updateTrustedState(prompt: false) else {
             return

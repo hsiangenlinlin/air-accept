@@ -77,6 +77,11 @@ Default config:
 ```
 
 `poll_interval_ms` controls how often AirAccept checks Notification Center for a matching AirPlay request.
+You can set it from the menu bar under:
+
+```text
+AirAccept -> Poll Interval -> 2/3/4/5 seconds
+```
 
 ## Logs
 
@@ -87,6 +92,7 @@ AirAccept writes newline-delimited JSON events to:
 ```
 
 Each event includes timestamp, host process, prompt summary, parsed device name, action, and reason. It also writes to Apple unified logging with subsystem `com.airaccept.AirAccept`.
+The log file rotates at about 1 MB and keeps one previous file at `airaccept.log.1`.
 
 ## Launch at Login
 

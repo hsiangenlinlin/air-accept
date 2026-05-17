@@ -31,6 +31,7 @@ public final class AirAcceptLogger {
     private let logger = Logger(subsystem: "com.airaccept.AirAccept", category: "AirAccept")
     private let fileManager: FileManager
     private let encoder: JSONEncoder
+    private let maxLogSizeBytes = 1_000_000
 
     public init(
         logURL: URL = AirAcceptLogger.defaultLogURL(),
@@ -83,6 +84,7 @@ public final class AirAcceptLogger {
                 at: logURL.deletingLastPathComponent(),
                 withIntermediateDirectories: true
             )
+            try rotateLogIfNeeded()
             let data = Data((line + "\n").utf8)
             if fileManager.fileExists(atPath: logURL.path) {
                 let handle = try FileHandle(forWritingTo: logURL)
@@ -95,6 +97,22 @@ public final class AirAcceptLogger {
         } catch {
             logger.error("failed to append log file: \(error.localizedDescription, privacy: .public)")
         }
+    }
+
+    private func rotateLogIfNeeded() throws {
+        guard
+            fileManager.fileExists(atPath: logURL.path),
+            let size = try fileManager.attributesOfItem(atPath: logURL.path)[.size] as? NSNumber,
+            size.intValue >= maxLogSizeBytes
+        else {
+            return
+        }
+
+        let rotatedLogURL = logURL.deletingPathExtension().appendingPathExtension("log.1")
+        if fileManager.fileExists(atPath: rotatedLogURL.path) {
+            try fileManager.removeItem(at: rotatedLogURL)
+        }
+        try fileManager.moveItem(at: logURL, to: rotatedLogURL)
     }
 
     private func isoTimestamp() -> String {

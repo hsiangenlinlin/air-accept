@@ -77,4 +77,27 @@ final class AirAcceptCoreTests: XCTestCase {
         XCTAssertEqual(config, AirAcceptConfig())
         XCTAssertTrue(FileManager.default.fileExists(atPath: url.path))
     }
+
+    func testConfigStoreRemovesLegacyKeys() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let url = directory.appendingPathComponent("config.json")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try Data("""
+        {
+          "dry_run": false,
+          "fallback_click_visible_airplay_banner": true,
+          "poll_interval_ms": 2500
+        }
+        """.utf8).write(to: url)
+
+        let store = ConfigStore(configURL: url)
+        let config = try store.loadOrCreate()
+        let rewrittenConfig = try String(contentsOf: url, encoding: .utf8)
+
+        XCTAssertEqual(config, AirAcceptConfig())
+        XCTAssertFalse(rewrittenConfig.contains("dry_run"))
+        XCTAssertFalse(rewrittenConfig.contains("fallback_click_visible_airplay_banner"))
+        XCTAssertTrue(rewrittenConfig.contains("poll_interval_ms"))
+    }
 }

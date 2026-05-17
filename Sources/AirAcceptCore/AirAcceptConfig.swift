@@ -51,8 +51,18 @@ public final class ConfigStore {
 
         let data = try Data(contentsOf: configURL)
         var config = try JSONDecoder().decode(AirAcceptConfig.self, from: data)
+        var shouldSave = false
         if config.pollIntervalMilliseconds == 1_000 {
             config.pollIntervalMilliseconds = AirAcceptConfig.defaultPollIntervalMilliseconds
+            shouldSave = true
+        }
+        if
+            let rawConfig = String(data: data, encoding: .utf8),
+            rawConfig.contains("dry_run") || rawConfig.contains("fallback_click_visible_airplay_banner")
+        {
+            shouldSave = true
+        }
+        if shouldSave {
             try save(config)
         }
         return config
